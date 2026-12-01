@@ -77,22 +77,54 @@ Define dev_path    /var/www/cbeta-api-staging
 
    - `.envrc` 設 `export RAILS_ENV=staging`，然後 `direnv allow`
      （舊 slot 卸任前是 production，這一行一定要改）
-4. 切換角色 symlink：
+4. ⚠️ 切換 symlink **之前**，先把兩個 slot 現有 release 裡寫死的角色路徑改成實體路徑。
+
+   Capistrano 的 `deploy_to` 是角色 symlink，所以以 staging 身分 deploy 的 release，
+   下列路徑都寫成 `/var/www/cbeta-api-staging/...`，而不是 `/var/www/cbapi2/...`：
+
+   - slot 的 `current`（指向 `/var/www/cbeta-api-staging/releases/<id>`）
+   - release 內的 linked_files / linked_dirs（`config/database.yml`、`config/cb.yml`、
+     `log`、`data`、`public/download` 等）
+   - release 內 `.bundle/config` 的 `BUNDLE_PATH`
+
+   symlink 一換，這些路徑就會指到另一個 slot：先是 Apache 回 403
+   （`AH00037: Symbolic link not allowed or link target not accessible`），
+   修好 `current` 後 Passenger 又因 Bundler 找不到 gem 而 500。
+   2026-12-01 R3 切換時 `/stable` 因此中斷約 2 分鐘。
+
+   以要升為 production 的 slot（例：cbapi2，原本是 staging）為例：
+
+   ```bash
+   S=/var/www/cbapi2; OLD=/var/www/cbeta-api-staging
+   R=$(readlink -f $S/current)              # 在換 symlink 前取得實際 release
+   R=$S/releases/$(basename $R)
+   ln -sfn $R $S/current.tmp && mv -T $S/current.tmp $S/current
+   cd $R && find . -maxdepth 3 -type l -lname "$OLD/*" | while read l; do
+     t=$(readlink "$l"); ln -sfn "$S/${t#$OLD/}" "$l.tmp" && mv -T "$l.tmp" "$l"
+   done
+   sed -i "s#$OLD/shared/bundle#$S/shared/bundle#" $R/.bundle/config
+   ```
+
+   卸任 production 的 slot 同理（`OLD=/var/www/cbeta-api-production`）。
+   切換完成後各自再 `cap production deploy` / `cap staging deploy` 一次，
+   產生路徑正確的新 release。
+
+5. 切換角色 symlink：
 
    ```bash
    ln -sfn /var/www/cbapi2 /var/www/cbeta-api-production
    ln -sfn /var/www/cbapi3 /var/www/cbeta-api-staging
    ```
 
-5. `sudo systemctl reload apache2`
-6. Passenger 會 resolve realpath，改完 symlink 必須 restart：
+6. `sudo systemctl reload apache2`（若兩個角色的 Ruby 版本不同，先改 `cbdata-sub.conf` 對應 vhost 的 `PassengerRuby`，見下方注意事項）
+7. Passenger 會 resolve realpath，改完 symlink 必須 restart：
 
    ```bash
    cap production deploy:restart
    cap staging deploy:restart
    ```
 
-7. 把新 production 的 Elasticsearch alias 切到該季的 index（**四個 index 都要**）：
+8. 把新 production 的 Elasticsearch alias 切到該季的 index（**四個 index 都要**）：
 
    ```sh
    cd /var/www/cbeta-api-production/current
@@ -116,7 +148,7 @@ Define dev_path    /var/www/cbeta-api-staging
    （`elastic:rebuild` 會擋，見 doc/elasticsearch-deploy.md「index 命名的改變」）。
 
 
-8. 用 `cap production slot:which` / `cap staging slot:which` 驗證。
+9. 用 `cap production slot:which` / `cap staging slot:which` 驗證。
 
 ## accounts DB 不隨輪替搬移
 
@@ -139,6 +171,11 @@ Firebase 備份同理：每個 slot 的 `shared/config/cb.yml` 在 `production:`
 cron 用角色 symlink 路徑，也不必改。見 [accounts-backup.md](accounts-backup.md)。
 
 ## 注意事項
+
+- `cbdata-sub.conf` 的 `PassengerRuby` 寫死 Ruby 版本路徑，production 與 staging 的
+  vhost 各一行。`Gemfile` 有指定 `ruby` 版本，所以升為 production 的 slot 若用了較新的
+  Ruby，必須在 reload 前把 production vhost 那一行改成同一版，否則 app 起不來。
+  （2026-12-01 R3 切換時 production 由 4.0.9 改為 4.0.10。）
 
 - Capistrano 的 `deploy_to` 指向 symlink 完全正常，`releases/` 與 `shared/`
   都建在實體目錄內。
