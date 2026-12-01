@@ -99,4 +99,40 @@ class ReportControllerTest < ActionDispatch::IntegrationTest
     get report_url_url, params: { d1: '2026-13-45' }
     assert_response :bad_request
   end
+
+  # --- admin 專用連結的顯示 ---
+
+  test '未登入看不到 admin 專用報表連結' do
+    get '/static_pages/report'
+    assert_response :success
+    assert_no_admin_links
+  end
+
+  test '非 admin 看不到 admin 專用報表連結' do
+    sign_in(admin: false)
+
+    get '/static_pages/report'
+    assert_response :success
+    assert_no_admin_links
+  end
+
+  test 'admin 在 sidebar 與統計報表頁都看得到報表連結' do
+    sign_in(admin: true)
+
+    get '/static_pages/report'
+    assert_response :success
+    assert_select '.bg-dark', text: /管理/
+    [ report_daily_path, report_url_path, report_referer_path ].each do |path|
+      # sidebar 與報表頁各一個
+      assert_select "a[href='#{path}']", count: 2
+    end
+  end
+
+  private
+
+  def assert_no_admin_links
+    [ report_daily_path, report_url_path, report_referer_path ].each do |path|
+      assert_select "a[href='#{path}']", count: 0
+    end
+  end
 end
