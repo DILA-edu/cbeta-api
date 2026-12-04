@@ -187,7 +187,7 @@ class XmlToDocxConverterTest < ActiveSupport::TestCase
     end
   end
 
-  test "相鄰的 width:auto table 之間插入空段落, 避免被合併成同一個 table" do
+  test "相鄰的 table 之間一律插入空段落, 避免被合併成同一個 table" do
     Dir.mktmpdir do |dir|
       body = '<table cols="1"><row><cell>甲</cell></row></table>' \
              '<table cols="2"><row><cell>乙</cell><cell>丙</cell></row></table>' \
@@ -196,8 +196,7 @@ class XmlToDocxConverterTest < ActiveSupport::TestCase
       with_docx(write_xml(dir, body)) do |docx, _warnings|
         blocks = Nokogiri::XML(docx['word/document.xml']).xpath('//w:body/*').map(&:name)
 
-        # 一般 table 相鄰時維持原樣
-        assert_equal %w[tbl tbl p tbl p tbl sectPr], blocks
+        assert_equal %w[tbl p tbl p tbl p tbl sectPr], blocks
       end
     end
   end

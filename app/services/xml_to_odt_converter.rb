@@ -52,7 +52,7 @@ class XmlToOdtConverter
   LIST_INDENT_CM = 1.27
   TABLE_BORDER = '0.5pt solid #808080'
   TABLE_CELL_PADDING_CM = 0.141
-  # 連續的悉漢雙行對照 table 之間的距離 (約半行)
+  # 連續的 table 之間的距離 (約半行)
   TABLE_SEPARATION_CM = 0.3
 
   # 中文字型只套在 asian, 西文另外指定, 否則英文與羅馬轉寫會被中文字型撐開字距
@@ -177,13 +177,9 @@ class XmlToOdtConverter
     XML
   end
 
-  # 連續的 table 若有一個是 width:auto (悉漢雙行對照), 上下會緊貼在一起, 中間留一點距離。
-  # 一般 table 維持緊貼, 看起來像同一個 table
+  # XML 裡連續的 table 是各自獨立的表, 不論哪一種 table, 上下都留一點距離, 不要緊貼成同一個 table
   def follows_table?(node)
-    previous = node.previous_element
-    return false unless previous&.name == 'table'
-
-    auto_width?(style_for(previous)) || auto_width?(style_for(node))
+    node.previous_element&.name == 'table'
   end
 
   # width:auto (例如悉漢雙行對照的 table_tt) 依內容估欄寬, 與 docx 版同一套估算

@@ -37,9 +37,9 @@ class XmlToDocxConverter
   TABLE_BORDER = 'w:val="single" w:sz="4" w:space="0" w:color="808080"'
   TABLE_NO_BORDER = 'w:val="none" w:sz="0" w:space="0" w:color="auto"'
   TABLE_GRID_WIDTH_TWIPS = 9000
-  # 相鄰的兩個 w:tbl 會被 Word 與 LibreOffice 合併成同一個 table; 依內容調寬的 table 欄寬各不相同,
-  # 合併後欄寬錯亂, 中間夾一個極小的空段落隔開。一般 table 欄寬一致, 維持合併 (避免上下框線疊成粗線)
-  TABLE_SEPARATOR_XML = '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/>' \
+  # 相鄰的兩個 w:tbl 會被 Word 與 LibreOffice 合併成同一個 table。XML 裡連續的 table 是各自獨立的表,
+  # 不論哪一種 table, 中間都夾一個空段落隔開, 行高 170 twips (約 0.3cm, 與 odt 版的間距相同)
+  TABLE_SEPARATOR_XML = '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="170" w:lineRule="exact"/>' \
                         '<w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr></w:pPr></w:p>'
 
   # relationship id 前綴, 每個 part 各自一組 relationship
@@ -163,9 +163,7 @@ class XmlToDocxConverter
   end
 
   def separate_tables?(previous, node)
-    return false unless previous&.name == 'table' && node.name == 'table'
-
-    auto_width?(style_for(previous)) || auto_width?(style_for(node))
+    previous&.name == 'table' && node.name == 'table'
   end
 
   def table_borders_xml(style)

@@ -164,7 +164,7 @@ class XmlToOdtConverterTest < ActiveSupport::TestCase
     end
   end
 
-  test "連續的 width:auto table 之間留距離, 一般 table 維持緊貼" do
+  test "連續的 table 之間一律留距離" do
     Dir.mktmpdir do |dir|
       body = '<table cols="1"><row><cell>甲</cell></row></table>' \
              '<table cols="1"><row><cell>乙</cell></row></table>' \
@@ -176,7 +176,7 @@ class XmlToOdtConverterTest < ActiveSupport::TestCase
           content.match(/style:name="#{table['table:style-name']}".*?<style:table-properties([^>]*)>/m)[1][/fo:margin-top="([^"]+)"/, 1]
         end
 
-        assert_equal [nil, nil, '0.3cm', '0.3cm'], margins
+        assert_equal [nil, '0.3cm', '0.3cm', '0.3cm'], margins
       end
     end
   end
