@@ -24,7 +24,8 @@ module Config
       r[:old]           = "/var/www/#{app1}/shared"
       r[:old_data]      = File.join(r[:old],  'data')
       r[:root]          = "/var/www/#{app2}/shared"
-      r[:change_log]    = '/home/ray/cbeta-change-log'
+      # cb.yml 的 changelog (import:changelog 也讀它); 模擬時可指向另一個資料夾
+      r[:change_log]    = CB.changelog.presence || '/home/ray/cbeta-change-log'
       r[:ebook_convert] = '/usr/bin/ebook-convert'
     when 'development'
       r[:root]          = "/Users/ray/git-repos/cbeta-api"

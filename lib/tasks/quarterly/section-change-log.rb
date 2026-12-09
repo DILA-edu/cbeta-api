@@ -11,7 +11,7 @@ module SectionChangeLog
 
   def step_convert_diff_txt_to_html
     run_step '由 diff.txt 製作 HTML 版 Change Log' do
-      confirm "先將整部忽略差異的清單列在例如： /home/ray/cbeta-change-log/#{@config[:q2]}-ignore-puncs.txt"
+      confirm "先將整部忽略差異的清單列在例如： #{File.join(@config[:change_log], "#{@config[:q2]}-ignore-puncs.txt")}"
       require_relative 'diff-to-html'
       DiffToHTML.new(@config).convert
     end    
