@@ -527,7 +527,7 @@ class XMLForDocx1
     r = +''
     r << "<lb/>\n" if br
 
-    line_head = CBETA.get_linehead(@v_work, @lb)
+    line_head = Linehead.build(@v_work, @lb)
     r << "<!-- lb: #{line_head} -->"    
     r
   end

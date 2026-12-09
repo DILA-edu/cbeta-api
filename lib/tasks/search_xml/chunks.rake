@@ -222,7 +222,7 @@ class SearchXmlChunks
         <juan>#{@juan}</juan>
         <position_in_juan>#{@pos}</position_in_juan>
         <lb>#{lb}</lb>
-        <linehead>#{CBETA.get_linehead(@basename, lb)}</linehead>
+        <linehead>#{Linehead.build(@basename, lb)}</linehead>
         <content>#{text}</content>
     XML
 

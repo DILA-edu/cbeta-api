@@ -84,7 +84,7 @@ paths:
             欄位後加 `+` 為升冪、`-` 為降冪，例如 `time_from-`。
             預設依「藏經重要性 + 經號 + 卷號」排序。不支援的欄位會回傳錯誤。
 
-            藏經重要性的順序：T X A K S F C D U P J L G M N ZS I ZW B GA GB Y LC TX YP CC
+            藏經重要性的順序：T X A K S F C D U P J L G M N ZS I ZW B GA GB Y LC TX YP CC HC
           schema:
             type: string
           example: time_from+
@@ -294,7 +294,7 @@ paths:
             指定 `time_from` 或 `time_to` 時，年代未知 (0) 的排在有年代的後面。
             排序值相同時一律再以藏經、佛典編號、卷號決定先後。不支援的欄位會回傳錯誤。
 
-            `canon` 依藏經重要性排序，藏經重要性的順序：T X A K S F C D U P J L G M N ZS I ZW B GA GB Y LC TX YP CC
+            `canon` 依藏經重要性排序，藏經重要性的順序：T X A K S F C D U P J L G M N ZS I ZW B GA GB Y LC TX YP CC HC
           schema:
             type: string
           example: time_from-
@@ -397,7 +397,7 @@ paths:
             指定 `time_from` 或 `time_to` 時，年代未知 (0) 的排在有年代的後面。
             排序值相同時一律再以藏經、佛典編號、卷號決定先後。不支援的欄位會回傳錯誤。
 
-            `canon` 依藏經重要性排序，藏經重要性的順序：T X A K S F C D U P J L G M N ZS I ZW B GA GB Y LC TX YP CC
+            `canon` 依藏經重要性排序，藏經重要性的順序：T X A K S F C D U P J L G M N ZS I ZW B GA GB Y LC TX YP CC HC
           schema:
             type: string
           example: time_from-
@@ -1144,6 +1144,10 @@ paths:
         以行首資訊取得一行或一段範圍的文字。指定 `linehead`，或同時指定
         `linehead_start` 與 `linehead_end`；兩者都沒有時回傳空結果。
 
+        自 CBETA 2027.R1 起，行首資訊不論經號幾碼，經號與頁碼之間一律加底線
+        （例 `T02n0142a_p0863c17`，舊格式為 `T02n0142ap0863c17`）。
+        參數新舊格式都接受，回傳的 `linehead` 為該版資料的格式。
+
         若要取得全部佛典全文，建議改用下載的全文檔案。
       tags: [text]
       parameters:
@@ -1394,7 +1398,8 @@ paths:
         - name: linehead
           in: query
           description: |
-            行首資訊（例 `T01n0001_p0066c25`）或 CBETA 引用格式
+            行首資訊（例 `T01n0001_p0066c25`；經號結尾是英文字母時，
+            `T02n0142a_p0863c17` 與舊格式 `T02n0142ap0863c17` 都接受）或 CBETA 引用格式
             （例 `CBETA, T01, no. 1, p. 67, a13`、`CBETA 2019.Q3, T30, no. 1579, p. 279a7-23`）。
             引用格式需 URL encode。
             也接受論文慣用的引用格式（例如 `《大正藏》冊47，第1970 號，卷6`、`T46, no. 1911, p. 18c`），
@@ -1597,7 +1602,7 @@ paths:
         在部類目錄、佛典標題（經名）、佛典內目次三部份中搜尋，
         以 `type` 區分結果來源。`/search/toc` 與本 API 相同。
         部類目錄的結果依出現次序排列；經名與目次的結果依藏經重要性、再依佛典編號排列。
-        藏經重要性的順序：T X A K S F C D U P J L G M N ZS I ZW B GA GB Y LC TX YP CC
+        藏經重要性的順序：T X A K S F C D U P J L G M N ZS I ZW B GA GB Y LC TX YP CC HC
 
         `q` 的格式若是佛典編號（例如 `T0001`）或「冊號 + 經號」（例如 `T01n0001`），
         則改為依編號直接取得佛典。

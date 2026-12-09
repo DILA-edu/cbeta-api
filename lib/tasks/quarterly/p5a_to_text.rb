@@ -36,9 +36,11 @@ class P5aToText
     @settings = {
       encoding: 'UTF-8',
       gaiji: 'default',
-      inline_note: true
+      inline_note: true,
+      # 行首資訊格式依季別而定 (見 Linehead)，change log 比對的兩季要各自正確
+      release: Rails.configuration.cb.r
     }
-    @settings.merge!(opts)
+    @settings.merge!(opts.compact)
     
     @cbeta = CBETA.new
     @gaijis = MyCbetaShare.cbeta_gaiji_object(@settings[:gaiji_base])
@@ -158,7 +160,7 @@ class P5aToText
     return '' if e['type']=='old'
     r = ''
     if e['ed'] == @canon
-      r += "\n" + CBETA.get_linehead(@sutra_no, e['n']) + '║'
+      r += "\n" + Linehead.build(@sutra_no, e['n'], release: @settings[:release]) + '║'
     end
     r
   end

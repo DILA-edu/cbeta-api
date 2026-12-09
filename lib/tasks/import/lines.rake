@@ -404,9 +404,7 @@ class ImportLines
       abort "#{__LINE__}, lb: #{lb}"
     end
 
-    linehead = @basename.clone
-    linehead << '_' if @work_id.match?(/\d$/)
-    linehead << "p#{lb}"
+    linehead = Linehead.build(@basename, lb)
     notes = JSON.generate(@notes[lb]) if @notes.key? lb
     @ser_no += 1
     @inserts << {

@@ -1,14 +1,4 @@
 class Line < ActiveRecord::Base
-  def self.construct_linehead(work, file, lb)
-    if work == 'T0220'
-      file.sub(/[a-z]$/, '') + '_p' + lb
-    elsif work.match(/[a-zA-Z]$/)
-      file + 'p' + lb
-    else
-      file + '_p' + lb
-    end
-  end
-
   def self.find_by_vol_lb(vol, lb)
     page = lb[0, 4]
     col = lb[4]

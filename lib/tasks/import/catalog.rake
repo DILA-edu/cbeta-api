@@ -32,9 +32,10 @@ class ImportCatalog
     (?:\.\.(\d{3}))?
   \z/x
 
-  # cbeta 行首資訊, ex: T09n0262_p0056c02
+  # cbeta 行首資訊, ex: T09n0262_p0056c02, T02n0142a_p0863c17 (新), T02n0142ap0863c17 (舊),
+  # HC01n00001_p0001a01 (五碼經號)
   # 與 GotoService#linehead 接受的格式一致
-  LINEHEAD_REGEX = /\A#{CBETA::CANON}\d{2,3}n.{5}p[a-z\d]\d{3}[a-z]\d+\z/
+  LINEHEAD_REGEX = /\A#{CBETA::CANON}\d{2,3}n.{5,6}p[a-z\d]\d{3}[a-z]\d+\z/
 
   def initialize
     @catalog_base = "https://raw.githubusercontent.com/heavenchou/cbwork-bin/refs/heads/master/cbreader2X"
@@ -119,12 +120,12 @@ class ImportCatalog
       work_id = alt
     else
       # 格式是 cbeta 行首資訊
-      if alt.match(/^([A-Z])\d{2,3}n(\w{5})p(\d{4}[a-z]\d\d)$/)
+      # 新舊格式都接受: T02n0142a_p0863c17 / T02n0142ap0863c17
+      if alt.match(/^(#{CBETA::CANON})\d{2,3}n([A-Za-z\d]+?)_?p(\d{4}[a-z]\d\d)$/)
         work_id = $1 + $2
         lb = $3
-        work_id.sub!(/^(.*?)_$/, '\1')
         data[:lb] = lb
-        line = Line.find_by(linehead: alt)
+        line = Line.find_by(linehead: Linehead.to_stored(alt))
         unless line.nil?
           data[:juan_start] = line.juan 
           @log.puts "<p>juan: #{line.juan}</p>"

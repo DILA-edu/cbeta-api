@@ -7,5 +7,13 @@ class ActiveSupport::TestCase
   # 針對真實資料/線上 API 的測試放在 test_remote/ (rake remote:test)。
   fixtures :all
 
-  # Add more helper methods to be used by all tests here...
+  # 暫時改變資料季別 (cb.yml 的 r)。行首資訊格式依季別而定，見 Linehead。
+  def with_cb_release(release)
+    cb = Rails.configuration.cb
+    original = cb[:r]
+    cb[:r] = release
+    yield
+  ensure
+    cb[:r] = original
+  end
 end

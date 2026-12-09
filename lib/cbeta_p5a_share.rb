@@ -42,7 +42,7 @@ module CbetaP5aShare
       next unless c['type'].match(/^cf\d+$/)
 
       s = traverse(c, 'footnote')
-      if @format == 'html' and s.match(/^T\d{2,3}n.{5}p[a-z\d]\d{3}[a-z]\d\d$/)
+      if @format == 'html' and s.match(/^T\d{2,3}n\d{4}[A-Za-z]?_?p[a-z\d]\d{3}[a-z]\d\d$/)
         s = "<span class='cbeta-linehead'>#{s}</span>"
       end
       cfs << s

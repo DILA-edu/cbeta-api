@@ -17,6 +17,9 @@ class ImportCatalogTest < ActiveSupport::TestCase
 
   test "LINEHEAD_REGEX 只吃行首資訊格式" do
     assert_match ImportCatalog::LINEHEAD_REGEX, "T09n0262_p0056c02"
+    assert_match ImportCatalog::LINEHEAD_REGEX, "T02n0142a_p0863c17"
+    assert_match ImportCatalog::LINEHEAD_REGEX, "T02n0142ap0863c17"
+    assert_match ImportCatalog::LINEHEAD_REGEX, "HC01n00001_p0001a01"
     assert_no_match ImportCatalog::LINEHEAD_REGEX, "T0262"       # 一般典籍編號
     assert_no_match ImportCatalog::LINEHEAD_REGEX, "T0220_576"   # 卷號節點
     assert_no_match ImportCatalog::LINEHEAD_REGEX, "bulei.html"

@@ -35,3 +35,29 @@ t09n0262_p0056c02:
   ser_no: 3
   html: '<span class="lb" id="T09n0262_p0056c02">T09n0262_p0056c02</span><span class="t">觀世音菩薩普門品第二十五</span>'
   notes: ''
+
+# 樣本資料:經號結尾是英文字母的典籍 (T0142a)。
+# 2027.R1 之前的資料是舊格式 (經號與頁碼之間沒有底線)，見 Linehead。
+t02n0142ap0863c17:
+  linehead: T02n0142ap0863c17
+  work: T0142a
+  vol: T02
+  juan: 1
+  page: '0863'
+  col: c
+  line: '17'
+  ser_no: 4
+  html: '<span class="lb" id="T02n0142ap0863c17">T02n0142ap0863c17</span><span class="t">佛說玉耶女經</span>'
+  notes: ''
+
+t02n0142ap0863c18:
+  linehead: T02n0142ap0863c18
+  work: T0142a
+  vol: T02
+  juan: 1
+  page: '0863'
+  col: c
+  line: '18'
+  ser_no: 5
+  html: '<span class="lb" id="T02n0142ap0863c18">T02n0142ap0863c18</span><span class="t">失譯人名今附西晉錄</span>'
+  notes: ''

@@ -198,7 +198,7 @@ class SearchXmlNotes
     return '' if e['ed'] != @canon
     
     @lb = e['n']
-    @linehead = CBETA.get_linehead(@sutra_no, e['n'])
+    @linehead = Linehead.build(@sutra_no, e['n'])
 
     ''
   end

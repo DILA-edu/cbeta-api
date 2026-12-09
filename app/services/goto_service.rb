@@ -9,15 +9,9 @@
 #
 # 與 request 相關的處理留在 controller。
 class GotoService
-  # 組出 cbeta 行首資訊字串
-  def self.get_linehead(work, file, lb)
-    if work == 'T0220'
-      file.sub(/[a-z]$/, '') + '_p' + lb
-    elsif work.match(/[a-zA-Z]$/)
-      file + 'p' + lb
-    else
-      file + '_p' + lb
-    end
+  # 組出 cbeta 行首資訊字串 (格式依資料季別，見 Linehead)
+  def self.get_linehead(_work, file, lb)
+    Linehead.build(file, lb)
   end
 
   def initialize
@@ -37,10 +31,13 @@ class GotoService
 
     lh_exact = nil # 已經是行首資訊格式，不必再組
 
-    # 行首資訊格式，例：T01n0001_p0066c25, Y01n0001_pa001a01
-    if lh.match(/^((?:#{CBETA::CANON})\d{2,3})n(.{5})p([a-z\d]\d{3}[a-z]\d+)$/)
-      lh_exact = lh
-      r = info_from_citation vol: $1, work: $2, lb: $3
+    # 行首資訊格式，新舊格式都接受，例：
+    #   T01n0001_p0066c25, Y01n0001_pa001a01
+    #   T02n0142a_p0863c17 (新), T02n0142ap0863c17 (舊)
+    #   HC01n00001_p0001a01 (五碼經號)
+    if lh.match(/^((?:#{CBETA::CANON})\d{2,3})n(.{5,6})p([a-z\d]\d{3}[a-z]\d+)$/)
+      lh_exact = Linehead.to_stored(lh)
+      r = info_from_citation vol: $1, work: $2.delete_suffix('_'), lb: $3
 
     # CBETA 引用格式，例：
     #   * CBETA, T01, no. 1, p. 67, a13

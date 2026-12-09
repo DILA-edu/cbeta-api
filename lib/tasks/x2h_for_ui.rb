@@ -584,7 +584,7 @@ class P5aToHTMLForUI
 
     @char_count = 1
     @lb = e['n']
-    line_head = CBETA.get_linehead(@sutra_no, e['n'])
+    line_head = Linehead.build(@sutra_no, e['n'])
     r = +''
 
     node = HTMLNode.new('span')
@@ -807,7 +807,7 @@ class P5aToHTMLForUI
       puts "ref target #{target} 之前沒有 lb"
       return content
     end
-    linehead = CBETA.get_linehead(@sutra_no, lb['n'])
+    linehead = Linehead.build(@sutra_no, lb['n'])
     link_cbeta_linehead(linehead, content)
   end
 
@@ -827,7 +827,7 @@ class P5aToHTMLForUI
 
     basename = $2
     lb = $3
-    linehead = CBETA.get_linehead(basename, lb)
+    linehead = Linehead.build(basename, lb)
 
     link_cbeta_linehead(linehead, content)
   end

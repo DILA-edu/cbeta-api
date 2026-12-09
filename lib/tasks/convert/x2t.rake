@@ -7,7 +7,7 @@ namespace :convert do
     v = args[:q] # 例: 2021Q1
     dest = File.join(config[:change_log], "cbeta-normal-#{v}")
     require_relative '../quarterly/p5a_to_text'
-    c = P5aToText.new(config[:xml], dest, gaiji_base: config[:gaiji])
+    c = P5aToText.new(config[:xml], dest, gaiji_base: config[:gaiji], release: v)
     c.convert
   end
 end

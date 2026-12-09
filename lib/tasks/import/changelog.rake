@@ -8,7 +8,7 @@ end
 class ImportChangelog
   LINEHEAD = /
     [A-Z]{1,2}\d{2,3} # 冊號
-    n[a-zA-Z\d]\d{3}[_a-zA-Z] # 經號
+    n[a-zA-Z]?\d{3,5}[a-zA-Z]?_? # 經號 (新舊格式: T02n0142a_p, T02n0142ap)
     p[a-z\d]\d{3} # 頁
     [a-z] # 欄
     \d\d # 行

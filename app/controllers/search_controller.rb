@@ -570,7 +570,7 @@ class SearchController < ApplicationController
         if juan.key?(:kwics)
           juan[:kwics][:results].each do |kwic|
             file_basename = CBETA.get_xml_file_from_vol_and_work(kwic['vol'], juan[:work])
-            kwic[:linehead] = CBETA.get_linehead(file_basename, kwic['lb'])
+            kwic[:linehead] = Linehead.build(file_basename, kwic['lb'])
           end
         end
       end

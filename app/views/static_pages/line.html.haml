@@ -18,5 +18,13 @@
 %h3 取得某段行號起迄範圍內文字
 %p 例：#{link_to_url '/lines?linehead_start=T01n0001_p0001a04&linehead_end=T01n0001_p0001a05'}
 
+%h3 行首資訊格式
+%p
+  自 CBETA 2027.R1 起，不論經號幾碼，經號與頁碼之間一律加底線，例如
+  %code T02n0142a_p0863c17
+  （舊格式為
+  %code T02n0142ap0863c17
+  ）。參數新舊格式都接受，回傳的 linehead 為該版資料的格式。
+
 %h3 跨卷也沒問題
 %p 例：#{link_to_url '/lines?linehead_start=T01n0001_p0011a01&linehead_end=T01n0001_p0011a06'}

@@ -9,8 +9,10 @@ class LinesController < ApplicationController
     t1 = Time.now
 
     result = []
+    # 行首資訊新舊格式都接受 (T02n0142ap0863c17 / T02n0142a_p0863c17)，
+    # 轉成資料使用的格式再查
     if params.key? :linehead
-      lh = params[:linehead]
+      lh = Linehead.to_stored(params[:linehead])
       before = line_count_param(:before)
       after = line_count_param(:after)
       if before # 取得前幾行
@@ -22,7 +24,9 @@ class LinesController < ApplicationController
         get_next_lines(lh, after, result)
       end
     elsif params.key? :linehead_start and params.key? :linehead_end
-      lines = Line.where(linehead: params[:linehead_start]..params[:linehead_end])
+      lh_start = Linehead.to_stored(params[:linehead_start])
+      lh_end = Linehead.to_stored(params[:linehead_end])
+      lines = Line.where(linehead: lh_start..lh_end)
       # count 加 limit 會變成 subquery, 不必數完整個範圍
       if lines.limit(MAX_LINES + 1).count > MAX_LINES
         raise CbetaError.new(400), "linehead_start 到 linehead_end 的範圍不得超過 #{MAX_LINES} 行"

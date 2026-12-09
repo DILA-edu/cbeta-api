@@ -23,7 +23,7 @@ class DiffToHTML
     @v1 = @config[:q1]
     @v2 = @config[:q2]
 
-    @old_nor = "cbeta-normal-#{@v1}"
+    @old_nor = Changelog.new(@config).old_normal_dir # 見 Changelog#old_normal_dir
     @new_nor = "cbeta-normal-#{@v2}"
 
     fn = File.join(@base, 'diff-to-html-log.htm')

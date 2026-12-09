@@ -33,16 +33,17 @@ module SectionChangeLog
       v = @config[:q2]
       dest = File.join(@config[:change_log], "cbeta-normal-#{v}")
       require_relative 'p5a_to_text'
-      c = P5aToText.new(@config[:xml], dest, gaiji_base: @config[:gaiji])
+      c = P5aToText.new(@config[:xml], dest, gaiji_base: @config[:gaiji], release: v)
       c.convert
     end    
   end
 
   def step_diff
     run_step '使用 diff 命令比對兩個版本 normal 產生 diff.txt' do
+      require_relative 'changelog'
+      v1 = Changelog.new(@config).prepare_old_normal
       puts "chdir: #{@config[:change_log]}"
       Dir.chdir(@config[:change_log]) do
-        v1 = "cbeta-normal-#{@config[:q1]}"
         v2 = "cbeta-normal-#{@config[:q2]}"
         system("diff -r #{v1} #{v2} > diff.txt")
         if $?.exitstatus == 0

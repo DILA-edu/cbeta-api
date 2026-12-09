@@ -249,7 +249,10 @@ class ImportLayers
         @html_doc = File.open(@html_fn) { |f| Nokogiri::HTML(f) }
         index_html_doc
         lb = @html_doc.at_xpath("//span[@class='lb']")
-        @work = lb['id'].split('_').first
+        # 由行首資訊取 XML 主檔名; 不能用 split('_'): 舊格式 T02n0142ap0863c17 沒有底線
+        m = Linehead::PATTERN.match(lb['id'])
+        abort "error #{__LINE__} 行首資訊格式錯誤: #{lb['id']}" if m.nil?
+        @work = m[:file]
         @current_juan = juan
       end
       unless row['lb'] == old_lb
@@ -294,7 +297,7 @@ class ImportLayers
     @anchor = %(<a id="#{tag}_#{type}_#{@count[tag]}" class="#{tag}_#{type}" data-key="#{row['key']}"/>)
     @layer_pos = row['position'].to_i
     @line_text = ''
-    id = "#{@work}_p#{lb}"
+    id = Linehead.build(@work, lb)
 
     start_lb, first_t = @lb_index[id]
     if start_lb.nil?
