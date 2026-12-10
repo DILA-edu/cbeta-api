@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_31_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_000000) do
   create_table "canons", force: :cascade do |t|
     t.integer "children_count"
     t.string "id2"
@@ -78,7 +78,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_31_000000) do
     t.index ["lb2"], name: "index_lb_maps_on_lb2"
   end
 
-  create_table "lines", id: :integer, default: nil, force: :cascade do |t|
+  create_table "lines", force: :cascade do |t|
     t.string "col"
     t.text "html"
     t.integer "juan"
@@ -122,7 +122,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_31_000000) do
     t.index ["term"], name: "index_terms_on_term"
   end
 
-  create_table "toc_nodes", id: :integer, default: nil, force: :cascade do |t|
+  create_table "toc_nodes", force: :cascade do |t|
     t.string "canon"
     t.string "file"
     t.integer "juan"
@@ -145,7 +145,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_31_000000) do
     t.index ["k"], name: "index_variants_on_k"
   end
 
-  create_table "works", id: :integer, default: nil, force: :cascade do |t|
+  create_table "works", force: :cascade do |t|
     t.string "alt"
     t.string "byline"
     t.string "canon"
