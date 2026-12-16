@@ -1,11 +1,62 @@
 # frozen_string_literal: true
 
 require 'cbeta_p5a_share'
+require_relative '../cbeta-module'
 
 namespace :import do
   desc "匯入經名、卷數、作譯者"
   task :work_info => :environment do
     ImportWorkInfo.new.import
+  end
+
+  # 只更新 works.last_updated, 不必整個重跑 import:work_info
+  # (季更流程跑 import:work_info 時已一併更新)
+  desc "更新佛典最後更新日期 (XML 最後 commit 日期)"
+  task :work_last_updated => :environment do
+    WorkLastUpdated.new.backfill
+  end
+end
+
+# 佛典最後更新日期: 所屬 XML 檔最後一次 commit 的日期, 跨冊取最晚的。
+# 與下載檔【版本記錄】的「最後更新」(cb_xml_updated_at) 同一來源。
+class WorkLastUpdated
+  include CBETAModule
+
+  def initialize(xml_root = Rails.configuration.cbeta_xml)
+    @xml_root = xml_root
+    @root = Pathname.new(xml_root).realpath
+  end
+
+  # @param xml_paths [Array<String>] XML 檔的絕對路徑
+  # @return [Date, nil] 都不在 git 裡時為 nil
+  def for_files(xml_paths)
+    xml_paths.filter_map { for_file(it) }.max
+  end
+
+  def for_file(xml_path)
+    rel = Pathname.new(xml_path).realpath.relative_path_from(@root).to_s
+    date = cb_xml_updated_dates(@root)[rel]
+    if date.nil?
+      $stderr.puts "\n#{__LINE__} 取不到 git log 日期: #{xml_path}"
+      return nil
+    end
+    Date.parse(date)
+  end
+
+  def backfill
+    canons = Work.pluck(:n, :canon).to_h
+    paths = Hash.new { |h, k| h[k] = [] }
+    XmlFile.pluck(:work, :vol, :file).each do |work, vol, file|
+      paths[work] << File.join(@xml_root, canons[work].to_s, vol, "#{file}.xml")
+    end
+
+    Work.transaction do
+      Work.update_all(last_updated: nil)
+      paths.each do |work, files|
+        Work.where(n: work).update_all(last_updated: for_files(files))
+      end
+    end
+    puts "works.last_updated 更新: #{Work.where.not(last_updated: nil).count} 筆"
   end
 end
 
@@ -31,6 +82,7 @@ class ImportWorkInfo
 
     init_regexp
     @work_xml_files = build_work_xml_files
+    @last_updated = WorkLastUpdated.new(@xml_root)
     
     @stat_folder = File.join(Rails.configuration.cb.dl, 'stat')
     FileUtils.makedirs(@stat_folder)
@@ -247,6 +299,7 @@ class ImportWorkInfo
 
     stat = count_chars(doc)
     r.merge!(stat.to_h)
+    r[:last_updated] = @last_updated.for_file(xml_path)
 
     bn = File.basename(xml_path)
     vol = bn.sub(/^((?:#{CBETA::CANON})\d{2,3}).*$/, '\1')
@@ -489,6 +542,8 @@ class ImportWorkInfo
 
       update_xml_files(xml_path, vol, info)
 
+      # 跨冊: 取各檔最晚的日期
+      data[:last_updated] = [ data[:last_updated], info[:last_updated] ].compact.max
       chars     += info[:chars]
       chars2    += info[:chars2]
       cjk_chars += info[:cjk_chars]

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_000000) do
   create_table "canons", force: :cascade do |t|
     t.integer "children_count"
     t.string "id2"
@@ -160,6 +160,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_000000) do
     t.integer "juan"
     t.text "juan_list"
     t.integer "juan_start"
+    t.date "last_updated"
     t.string "n"
     t.string "orig_category"
     t.string "sort_order"

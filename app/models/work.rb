@@ -1,6 +1,11 @@
 class Work < ActiveRecord::Base
   has_and_belongs_to_many :places
 
+  # 資料版本 (季號)，例: cb.r 的 "2026R3" => "2026.R3"
+  def self.data_version
+    Rails.configuration.cb.r.to_s.sub(/\A(\d{4})([QR]\d)\z/, '\\1.\\2')
+  end
+
   def self.first_file_in_vol(work_id, vol)
     f = XmlFile.where(work: work_id, vol: vol).order(:file).first
     if f.nil?
@@ -86,6 +91,9 @@ class Work < ActiveRecord::Base
     r[:time_dynasty]     = time_dynasty     unless time_dynasty.nil?
     r[:time_from]        = time_from        unless time_from.nil?
     r[:time_to]          = time_to          unless time_to.nil?
+    r[:data_version]     = Work.data_version
+    # 沒有 XML 的佛典 (有 alt) 沒有最後更新日期
+    r[:last_updated]     = last_updated.iso8601 unless last_updated.nil?
     
     # to_a: 只查一次 (empty? 再 each 會查兩次); 有 includes(:places) 時不另外查
     place_list = places.to_a

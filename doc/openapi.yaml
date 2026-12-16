@@ -1555,6 +1555,8 @@ paths:
                       time_dynasty: 唐
                       time_from: 649
                       time_to: 649
+                      data_version: '2026.R3'
+                      last_updated: '2026-08-05'
                       places:
                       - name: 大慈恩寺
                         id: PL000000042410
@@ -3320,6 +3322,18 @@ components:
         time_to:
           type: integer
           description: 成立年代迄（西元年）。
+        data_version:
+          type: string
+          description: 資料版本（CBETA 季號）。
+          example: '2026.R3'
+        last_updated:
+          type: string
+          format: date
+          description: |
+            最後更新日期：所屬 XML 檔最後一次修改的日期，跨冊的佛典取最晚的；
+            與下載檔版權資訊【版本記錄】的「最後更新」相同。
+            CBETA 未收錄全文的佛典（有 `alt`）沒有此欄位。
+          example: '2026-08-05'
         places:
           type: array
           description: 成立地點，多值。

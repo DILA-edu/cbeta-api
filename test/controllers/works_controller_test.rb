@@ -110,4 +110,19 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
       assert_equal expected, works.include?('T0001'), "#{y1}..#{y2}"
     end
   end
+
+  test "回傳資料版本與最後更新日期" do
+    get works_url, params: { work: "T0001" }
+    w = response.parsed_body['results'].first
+    assert_equal Work.data_version, w['data_version']
+    assert_match(/\A\d{4}\.R\d\z/, w['data_version'])
+    assert_equal '2026-08-05', w['last_updated']
+  end
+
+  test "沒有最後更新日期時不輸出 last_updated" do
+    Work.where(n: 'T0001').update_all(last_updated: nil)
+    get works_url, params: { work: "T0001" }
+    w = response.parsed_body['results'].first
+    assert_not w.key?('last_updated')
+  end
 end
