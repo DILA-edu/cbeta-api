@@ -44,7 +44,8 @@ class CheckXMLForDocx
 
     check_as_text('T/T0864A/T0864A_001.xml', /0196a15.*部嚕唵.*0196a16/m)
     check_as_text('T/T0867/T0867_001.xml', /0254a29.*?怛.*?0254b02/m)
-    check_as_text('T/T0868/T0868_002.xml', /0274b18.*』.*0274b19/m)
+    # 梵漢對照新標法: 』 在對照表最後一格裡, 不能掉
+    check_as_text('T/T0868/T0868_002.xml', /\(三\)<\/seg>』<\/cell>\s*<\/row>\s*<\/table>\s*<!-- lb: \S+0274b18 -->/)
     check_as_text('T/T0956/T0956_001.xml', /0316a10.*\(此是梵本一字之呪\).*0316a11/m)
     check_as_text('T/T1096/T1096_001.xml', /0420c26.*0420c27/m)
     check_as_text('T/T1168B/T1168B_001.xml', /0676c16.*?<cell>如<lb\/>\n?<font name="sidd">珫<\/font><lb\/>\n?\(e\)<\/cell>.*?0676c18/m)
