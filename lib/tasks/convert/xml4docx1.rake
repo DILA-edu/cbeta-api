@@ -454,7 +454,13 @@ class XMLForDocx1
     content << traverse(e)
     return '' if content.empty?
 
-    if @inline_note.last
+    if note_block_list?(e.parent)
+      add_style('inlinenote_p')
+      p = HTMLNode.new('p')
+      p['rend'] = 'inlinenote_p'
+      p.content = content
+      content = p.to_s
+    elsif @inline_note.last
       return content + '　'
     end
   
@@ -656,7 +662,35 @@ class XMLForDocx1
     rends.to_a.sort.join('_')
   end
 
+  # 夾注獨立成段 (不在 p 裡), 且夾注下直接就是 list: 保留 list, 每個 item 一行
+  # ex: T50n2054_p0286b20
+  # 夾注在 p 裡面時不能這樣做, 因為 schema 不允許 p 包 list
+  def note_block_list?(e)
+    return false unless e.name == 'list' && e.at_xpath('head').nil?
+
+    note = e.parent
+    note.name == 'note' && %w[inline interlinear].include?(note['place']) && note.parent.name == 'div'
+  end
+
+  # 整個 list 是一個夾注, 小括號只加在第一個 item 之前、最後一個 item 之後
+  def e_list_note_block(e)
+    @list_level += 1
+    node = HTMLNode.new('list')
+    node['level'] = @list_level
+    # XMLForDocx2 看到 rend="inlinenote" 就不會再替每個 item 加小括號
+    copy_style(e, node, rend: 'inlinenote')
+    r = traverse(e)
+    @list_level -= 1
+
+    r.sub!('<p rend="inlinenote_p">', '\0(')
+    r.sub!(/<\/p>(?!.*<\/p>)/m, ')</p>')
+    node.content = r
+    node.to_s + "\n"
+  end
+
   def e_list(e)
+    return e_list_note_block(e) if note_block_list?(e)
+
     if @inline_note.last
       node = HTMLNode.new('p')
       node['rend'] = 'inlinenote_p'
@@ -1189,6 +1223,9 @@ class XMLForDocx1
     )
     @works = JSON.parse(File.read(fn))
 
+    # 【經文資訊】可以指定字型, 用原字, 不用組字式
+    @declare_titles = @works.transform_values { |v| v['title'].dup }
+
     # 要放在 MS Word 摘要資訊裡的東西 使用 組字式
     repl = {
       "𡇪" => "[囗@告]",        # U+211EA
@@ -1323,7 +1360,7 @@ class XMLForDocx1
       work:,
       vol: @works[work]["juans_vol"][juan].join("-"),
       juan:,
-      title: @works[work]["title"],
+      title: @declare_titles[work].to_s.each_char.map { handle_char(it) }.join,
       publish: @publish,
       updated_at: @works[work]["updated_at"],
       contributors: @works[work]["contributors"],

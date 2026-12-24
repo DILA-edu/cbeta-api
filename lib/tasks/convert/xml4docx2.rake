@@ -178,10 +178,17 @@ class XMLForDocx2
     rends.include?('lg') and rends.intersect?(LG_NOTE_SUBTYPES)
   end
 
+  # 整個 list 是一個夾注時, 小括號已由 XMLForDocx1#e_list_note_block 加在頭尾
+  # ex: T50n2054_p0286b20
+  def in_inlinenote_list?(e)
+    list = e.at_xpath('parent::item/parent::list')
+    !list.nil? && list['rend'].to_s.split('_').include?('inlinenote')
+  end
+
   def e_p(e)
     @log.puts "#{@xml_fn} e_p"
     if e.at_xpath('p').nil?
-      if inlinenote?(e) and e.text !~ /^\(/
+      if inlinenote?(e) and e.text !~ /^\(/ and not in_inlinenote_list?(e)
         s = +''
         s << '(' unless inlinenote?(e.previous_element)
         s << e.inner_html

@@ -82,6 +82,24 @@ class XMLForDocx2Test < ActiveSupport::TestCase
     assert_equal '(筆底楞伽一字無，)', run_e_p(xml).text
   end
 
+  test "e_p 不替夾注 list 裡的每個 item 加小括號" do
+    # T50n2054_p0286b20 整個 list 是一個夾注, 小括號只在頭尾
+    doc = Nokogiri::XML(<<~XML)
+      <list level="1" type="none" rend="inlinenote"><item><p rend="inlinenote_p">(首座師雅</p></item><item><p rend="inlinenote_p">監院會真</p></item><item><p rend="inlinenote_p">師正)</p></item></list>
+    XML
+    doc.xpath('//p').each { converter.send(:e_p, it) }
+
+    assert_equal %w[(首座師雅 監院會真 師正)], doc.xpath('//p').map(&:text)
+  end
+
+  test "e_p 一般 list 裡的夾注段落仍補上小括號" do
+    xml = '<list level="1"><item><p>文</p><p rend="inlinenote_p">注</p></item></list>'
+    doc = Nokogiri::XML(xml)
+    doc.xpath('//p').each { converter.send(:e_p, it) }
+
+    assert_equal %w[文 (注)], doc.xpath('//p').map(&:text)
+  end
+
   private
 
   def converter

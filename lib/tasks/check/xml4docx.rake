@@ -52,6 +52,8 @@ class CheckXMLForDocx
     check_as_text('T/T1299/T1299_001.xml', /0388a16.*\(新演如左.*0388a17/m)
     check_as_text('T/T1431/T1431_001.xml', /及法比丘僧，.*<lb\/>.*今演毘尼法/m)
     check_as_text('T/T2023/T2023_010.xml', /群生得光輝，<lb\/>\n?一萬八千土/m)    
+    # 夾注裡的 list: 每個 item 一行, 小括號只在頭尾
+    check_as_text('T/T2054/T2054_001.xml', /0286b20 -->\(首座師雅<\/p>.*?<p rend="inlinenote_p">監院會真<\/p>.*?師正\)<\/p>/m)
     check_as_text('T/T2122/T2122_053.xml', /\(如四分律云/m)
     check_as_text('T/T2122/T2122_053.xml', /\(故佛本行經云/m)
     check_as_text('T/T2122/T2122_053.xml', /0683b02.*(?<!\()爾時舍利弗.*0683b03/m)
@@ -64,6 +66,8 @@ class CheckXMLForDocx
     check_as_text('T/T2133A/T2133A_001.xml', /1194c17.*?<font name="sidd">巴<\/font>\(ṭa\)〔<font name="sidd">一<\/font>\(ka\)〕/m)
     
     check_as_text('T/T2149/T2149_005.xml', /0272b08.*0272b09/m)
+    # 【經文資訊】的罕用字用原字並指定字型, 不用組字式
+    check_as_text('T/T2857/T2857_001.xml', /【經文資訊】.*索法號義<font name="cbeta">𮗿<\/font>諷誦文/)
     check_as_text('T/T2154/T2154_011.xml', /0592b06.*0592b07/m)
     check_as_text('T/T2154/T2154_013.xml', /0622a12.*\(出翻經圖單本.*0622a13/m)
     # check_as_text('X/X0281/X0281_002.xml', /0716b05.*二、示見性主空無遷義二.*0716b06/m)
