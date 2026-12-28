@@ -266,6 +266,22 @@ class XmlToDocxConverterTest < ActiveSupport::TestCase
     end
   end
 
+  test "list 層級很深時縮小每層縮排, 不會排到版面外" do
+    depth = 35
+    body = (1..depth).map { |level| %(<list level="#{level}" type="none"><item><p>#{level}</p>) }.join +
+           ('</item></list>' * depth)
+
+    Dir.mktmpdir do |dir|
+      with_docx(write_xml(dir, body)) do |docx, _warnings|
+        indents = docx['word/document.xml'].scan(/<w:ind w:left="(\d+)"/).flatten.map(&:to_i)
+        assert_equal depth, indents.size
+        # 逐層遞增, 最深一層落在上限 270pt
+        assert_equal indents.uniq.sort, indents
+        assert_equal 5400, indents.last
+      end
+    end
+  end
+
   test "list 自己的 margin-left 累加到底下各層段落" do
     styles = '<style name="m1">margin-left:1em</style>'
     body = '<list level="1" rend="m1"><item><p>a</p>' \

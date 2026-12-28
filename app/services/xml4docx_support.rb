@@ -37,6 +37,12 @@ module Xml4docxSupport
   # 估算欄寬時算一個字寬的字元: 中日韓、全形標點、私用區 (悉曇等特殊字型的造字); 其餘算半個字寬
   FULL_WIDTH_CHAR = /[\u2E80-\uFFFF\u{20000}-\u{3FFFF}]/
 
+  # list 每層縮排 36pt (docx 720 twips、odt 1.27cm)
+  LIST_INDENT_POINTS = 36
+  # list 縮排的上限, 約為版心寬 (A4 左右各留 2.54cm, 約 451pt) 的 60%。
+  # 科判的 list 可深達 35 層, 固定每層 36pt 會排到版面外
+  MAX_LIST_INDENT_POINTS = 270
+
   private
 
   # --- docx / odt 共用的走訪骨架 ---
@@ -348,6 +354,23 @@ module Xml4docxSupport
   end
 
   # --- list ---
+
+  # list 段落的左縮排 (point): 層級縮排、list 累積的 margin-left、段落自己的 margin-left 相加,
+  # 總和不超過 MAX_LIST_INDENT_POINTS
+  def list_indent_points(list_context, paragraph_margin)
+    level = [list_context[:level], 1].max
+    left = (level * list_level_indent_points) + list_context[:margin] + (paragraph_margin || 0)
+
+    [left, MAX_LIST_INDENT_POINTS].min
+  end
+
+  # 層級太深時縮小每層的縮排量, 讓最深一層剛好落在上限; 同一份文件每層一致
+  def list_level_indent_points
+    @list_level_indent_points ||= begin
+      max_level = @xml.xpath('//list/@level').map { |level| level.value.to_i }.max || 1
+      [LIST_INDENT_POINTS, MAX_LIST_INDENT_POINTS / [max_level, 1].max.to_f].min
+    end
+  end
 
   def list_marker(type, index)
     case type

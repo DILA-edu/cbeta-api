@@ -47,9 +47,8 @@ class XmlToOdtConverter
   MAX_IMAGE_WIDTH_CM = CONTENT_WIDTH_CM
   MAX_IMAGE_HEIGHT_CM = (PAGE_HEIGHT_CM - (PAGE_MARGIN_CM * 2)) * 0.9
 
-  # 對應 docx 的 120 twips 段後距與 720 twips 縮排
+  # 對應 docx 的 120 twips 段後距
   PARAGRAPH_SPACING_CM = 0.212
-  LIST_INDENT_CM = 1.27
   TABLE_BORDER = '0.5pt solid #808080'
   TABLE_CELL_PADDING_CM = 0.141
   # 連續的 table 之間的距離 (約半行)
@@ -513,13 +512,10 @@ class XmlToOdtConverter
   # list 層級縮排、list 自己的 margin-left 與段落的 margin-left 相加; fo:margin-left 只能出現一次
   def indentation_attributes(style, list_context)
     indents = paragraph_indents_points(style)
-    left = indents[:left] && points_to_cm(indents[:left])
-    if list_context
-      left = (left || 0) + ([list_context[:level], 1].max * LIST_INDENT_CM) + points_to_cm(list_context[:margin])
-    end
+    left = list_context ? list_indent_points(list_context, indents[:left]) : indents[:left]
 
     attributes = []
-    attributes << %(fo:margin-left="#{format_length(left)}cm") if left
+    attributes << %(fo:margin-left="#{format_length(points_to_cm(left))}cm") if left
     attributes << %(fo:text-indent="#{format_length(points_to_cm(indents[:first_line]))}cm") if indents[:first_line]
     attributes
   end

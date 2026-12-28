@@ -401,6 +401,22 @@ class XmlToOdtConverterTest < ActiveSupport::TestCase
     end
   end
 
+  test "list 層級很深時縮小每層縮排, 不會排到版面外" do
+    depth = 35
+    body = (1..depth).map { |level| %(<list level="#{level}" type="none"><item><p>#{level}</p>) }.join +
+           ('</item></list>' * depth)
+
+    Dir.mktmpdir do |dir|
+      with_odt(write_xml(dir, body)) do |odt, _warnings|
+        indents = odt['content.xml'].scan(/fo:margin-left="([\d.]+)cm"/).flatten.map(&:to_f)
+        assert_equal depth, indents.size
+        # 逐層遞增, 最深一層落在上限 270pt
+        assert_equal indents.uniq.sort, indents
+        assert_equal 9.525, indents.last
+      end
+    end
+  end
+
   test "list 自己的 margin-left 累加到底下各層段落" do
     styles = '<style name="m1">margin-left:1em</style>'
     body = '<list level="1" rend="m1"><item><p>a</p>' \

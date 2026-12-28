@@ -523,11 +523,10 @@ class XmlToDocxConverter
   # list 層級縮排、list 自己的 margin-left 與段落的 margin-left 相加; 一個 w:pPr 只能有一個 w:ind
   def indentation_xml(style, list_context)
     indents = paragraph_indents_points(style)
-    left = indents[:left] && (indents[:left] * 20).round
-    left = (left || 0) + ([list_context[:level], 1].max * 720) + (list_context[:margin] * 20).round if list_context
+    left = list_context ? list_indent_points(list_context, indents[:left]) : indents[:left]
 
     attributes = []
-    attributes << %(w:left="#{left}") if left
+    attributes << %(w:left="#{(left * 20).round}") if left
     if (first_line = indents[:first_line])
       twips = (first_line * 20).round.abs
       attributes << (first_line.negative? ? %(w:hanging="#{twips}") : %(w:firstLine="#{twips}"))
